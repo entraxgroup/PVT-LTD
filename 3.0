@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENTRAX GROUP | Institutional Enterprise, SaaS & Prop-Trading Platform</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons & Animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <!-- Tailwind CSS & Vanilla Tilt -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Instrument Serif"', 'serif'],
+                        body: ['Barlow', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        brandOrange: '#ef4d23',
+                        darkCta: '#0b0f1a'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        body {
+            background-color: #05070d;
+            font-family: 'Barlow', sans-serif;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        .liquid-glass-dark {
+            background: rgba(11, 15, 26, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: #ef4d23;
+            box-shadow: 0 0 20px rgba(239, 77, 35, 0.4);
+        }
+
+        .glowing-text {
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.7), 0 0 30px rgba(239, 77, 35, 0.5);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #05070d; }
+        ::-webkit-scrollbar-thumb { background: #ef4d23; border-radius: 3px; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #digital-agreement, #digital-agreement * { visibility: visible; }
+            #digital-agreement {
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: #ffffff !important; color: #000000 !important;
+                border: 2px solid #000 !important; box-shadow: none !important;
+            }
+            #digital-agreement .text-white, #digital-agreement .text-neutral-300, #digital-agreement .text-neutral-400 {
+                color: #000000 !important;
+            }
+            #digital-agreement button { display: none !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+    <!-- GLOBAL TIMEZONES CLOCK HEADER BAR -->
+    <div class="bg-[#0b0f1a] text-neutral-300 text-[11px] py-2 px-4 border-b border-white/10 flex flex-wrap justify-between items-center z-50 relative font-mono">
+        <div class="flex items-center gap-4 mx-auto sm:mx-0">
+            <span><i class="fa-solid fa-clock text-[#ef4d23] mr-1"></i> New Delhi (IST): <strong class="text-white" id="timeIST">--:--</strong></span>
+            <span><i class="fa-solid fa-clock text-blue-400 mr-1"></i> New York (EST): <strong class="text-white" id="timeEST">--:--</strong></span>
+            <span><i class="fa-solid fa-clock text-emerald-400 mr-1"></i> London (GMT): <strong class="text-white" id="timeGMT">--:--</strong></span>
+        </div>
+        <div class="hidden sm:block text-[#ef4d23] font-bold">
+            ENTRAX GLOBAL INSTITUTIONAL TERMINAL 2026
+        </div>
+    </div>
+
+    <!-- LIVE FOREX, STOCKS & CRYPTO MARKET TICKER MARQUEE -->
+    <div class="bg-[#080c16] text-xs font-mono border-b border-white/10 overflow-hidden py-2 text-neutral-300">
+        <div class="animate-marquee whitespace-nowrap flex items-center gap-8">
+            <span><strong class="text-white">EUR/USD:</strong> 1.0894 <span class="text-emerald-400">▲ +0.18%</span></span>
+            <span><strong class="text-white">GBP/USD:</strong> 1.2742 <span class="text-emerald-400">▲ +0.24%</span></span>
+            <span><strong class="text-white">USD/INR:</strong> 83.45 <span class="text-red-400">▼ -0.05%</span></span>
+            <span><strong class="text-white">BTC/USD:</strong> $68,450.00 <span class="text-emerald-400">▲ +3.42%</span></span>
+            <span><strong class="text-white">ETH/USD:</strong> $3,540.20 <span class="text-emerald-400">▲ +2.15%</span></span>
+            <span><strong class="text-white">NIFTY 50:</strong> 24,320.50 <span class="text-emerald-400">▲ +0.85%</span></span>
+            <span><strong class="text-white">S&P 500:</strong> 5,520.10 <span class="text-emerald-400">▲ +0.42%</span></span>
+        </div>
+    </div>
+
+    <!-- ================= 1. GATEWAY AUTH SCREEN ================= -->
+    <div id="authOverlay" class="fixed inset-0 z-50 bg-[#05070d]/95 backdrop-blur-2xl flex items-center justify-center p-4">
+        <div class="relative w-full max-w-md liquid-glass-dark p-8 rounded-3xl border border-white/20 shadow-2xl animate__animated animate__zoomIn text-white">
+            
+            <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-3">
+                <span class="text-xs text-neutral-400"><i class="fa-solid fa-globe text-[#ef4d23] mr-1"></i> Select Language:</span>
+                <select id="langSelect" onchange="changeLanguage(this.value)" class="bg-[#0b0f1a] text-xs text-white border border-white/20 rounded-lg px-2 py-1 outline-none">
+                    <option value="en">English (US)</option>
+                    <option value="hi">हिंदी (Hindi)</option>
+                    <option value="es">Español (Spanish)</option>
+                    <option value="fr">Français (French)</option>
+                </select>
+            </div>
+
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 bg-[#ef4d23] text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-orange-500/40">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold font-inter tracking-tight glowing-text" id="txtAuthTitle">ENTRAX GROUP</h1>
+                <p class="text-xs text-neutral-400 mt-1" id="txtAuthSubtitle">Sign In with Email & Password</p>
+            </div>
+
+            <!-- SIGN IN -->
+            <div id="viewSignIn" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="entraxgroup@gmail.com" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-medium text-neutral-300">Password</label>
+                        <button onclick="switchAuthView('reset')" class="text-[11px] text-[#ef4d23] hover:underline">Forgot Password?</button>
+                    </div>
+                    <input type="password" id="loginPassword" placeholder="••••••••" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <button onclick="handleLogin()" id="btnLogin" class="w-full bg-[#ef4d23] hover:bg-[#d43c15] text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-orange-500/30">
+                    Sign In
+                </button>
+                <div class="text-center pt-2 text-xs text-neutral-400">
+                    Don't have an account? <button onclick="switchAuthView('signup')" class="text-[#ef4d23] font-bold hover:underline">Register Now</button>
+                </div>
+            </div>
+
+            <!-- SIGN UP Step 1 -->
+            <div id="viewSignUpStep1" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Full Name</label>
+                    <input type="text" id="regName" placeholder="Aryan Yadav" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Email Address</label>
+                    <input type="email" id="regEmail" placeholder="entraxgroup@gmail.com" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Create Password</label>
+                    <input type="password" id="regPassword" placeholder="Minimum 6 characters" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <button onclick="sendRegistrationOTP()" id="btnSendRegOtp" class="w-full bg-[#ef4d23] hover:bg-[#d43c15] text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-orange-500/30">
+                    Send Registration OTP
+                </button>
+                <div class="text-center pt-2 text-xs text-neutral-400">
+                    Already registered? <button onclick="switchAuthView('signin')" class="text-[#ef4d23] font-bold hover:underline">Sign In</button>
+                </div>
+            </div>
+
+            <!-- SIGN UP Step 2 -->
+            <div id="viewSignUpStep2" class="hidden space-y-4">
+                <p class="text-xs text-center text-emerald-400">OTP code sent to your email!</p>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Enter 6-Digit OTP</label>
+                    <input type="text" id="regOtp" maxlength="6" placeholder="******" class="w-full glass-input rounded-xl px-4 py-3 text-center text-xl tracking-widest font-bold">
+                </div>
+                <button onclick="verifyAndRegisterUser()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/30">
+                    Verify & Create Account
+                </button>
+            </div>
+
+            <!-- FORGOT PASSWORD Step 1 -->
+            <div id="viewResetStep1" class="hidden space-y-4">
+                <p class="text-xs text-neutral-400 text-center">Enter your email to receive a password reset OTP.</p>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Registered Email</label>
+                    <input type="email" id="resetEmail" placeholder="entraxgroup@gmail.com" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <button onclick="sendResetOTP()" id="btnSendResetOtp" class="w-full bg-[#ef4d23] hover:bg-[#d43c15] text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-orange-500/30">
+                    Send Reset OTP
+                </button>
+                <div class="text-center pt-2 text-xs text-neutral-400">
+                    Remembered password? <button onclick="switchAuthView('signin')" class="text-[#ef4d23] font-bold hover:underline">Sign In</button>
+                </div>
+            </div>
+
+            <!-- FORGOT PASSWORD Step 2 -->
+            <div id="viewResetStep2" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Enter Reset OTP</label>
+                    <input type="text" id="resetOtp" maxlength="6" placeholder="******" class="w-full glass-input rounded-xl px-4 py-3 text-center text-xl tracking-widest font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-neutral-300 mb-1">Enter New Password</label>
+                    <input type="password" id="resetNewPassword" placeholder="New Password" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                </div>
+                <button onclick="confirmResetPassword()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/30">
+                    Reset & Sign In
+                </button>
+            </div>
+
+            <div id="authAlert" class="hidden text-center text-xs p-2.5 rounded-xl font-semibold mt-3"></div>
+        </div>
+    </div>
+
+    <!-- MAIN WEBSITE CONTENT -->
+    <div id="mainWebsite" class="hidden">
+
+        <!-- HERO SECTION -->
+        <section class="relative min-h-screen flex items-center justify-center pt-16 pb-16 px-4 overflow-hidden">
+            <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-25">
+                <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260424_064411_9e9d7f84-9277-41f4-ab10-59172d89e6be.mp4" type="video/mp4">
+            </video>
+            <div class="relative z-10 text-center max-w-4xl mx-auto space-y-6">
+                <div class="inline-flex items-center gap-2 glass-card px-4 py-1.5 rounded-full text-xs text-neutral-300">
+                    <span class="w-2 h-2 rounded-full bg-[#ef4d23] animate-ping"></span>
+                    <span>Global SaaS, AI & Physical Infrastructure Ecosystem</span>
+                </div>
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold font-inter tracking-tight leading-tight glowing-text">
+                    Empowering <span class="font-heading italic font-normal text-[#ef4d23]">Ventures</span> <br>
+                    & Next-Gen Technologies
+                </h1>
+                <p class="text-neutral-300 text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed">
+                    Pioneering AI engineering, high-frequency quantitative forex & stock market trading, sustainable mining operations, and empowering rural Panchayat digital literacy across India & worldwide.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 pt-4">
+                    <a href="#services" class="bg-[#ef4d23] hover:bg-[#d43c15] text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-lg shadow-orange-500/30">Submit Free Proposal</a>
+                    <a href="#academy" class="glass-card hover:bg-white/10 text-white px-8 py-3.5 rounded-full font-bold text-sm border border-white/20">Enroll Premium Academy</a>
+                    <button onclick="logoutGateway()" class="bg-red-600/80 hover:bg-red-700 text-white px-6 py-3.5 rounded-full font-bold text-sm shadow-lg"><i class="fa-solid fa-power-off mr-2"></i> Sign Out</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES SUITE SECTION -->
+        <section id="services" class="py-20 px-4 max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-[#ef4d23] text-xs font-bold uppercase tracking-widest">// Enterprise Services</span>
+                <h2 class="text-3xl sm:text-5xl font-bold font-inter text-white mt-2">Services & Project Solutions</h2>
+                <p class="text-neutral-400 text-xs mt-2">Submit your requirements freely via message/email. Personal consultation provided.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass-card p-6 flex flex-col justify-between">
+                    <div>
+                        <i class="fa-solid fa-code text-3xl text-[#ef4d23] mb-4"></i>
+                        <h3 class="text-xl font-bold font-inter mb-2">Web & Mobile Architecture</h3>
+                        <p class="text-neutral-400 text-xs">High-converting React, Next.js, and Flutter apps built for scale.</p>
+                    </div>
+                    <a href="#applyFormSection" onclick="setFormService('Web & Mobile Development')" class="mt-6 inline-block text-center bg-white/10 hover:bg-[#ef4d23] text-white font-bold text-xs py-2.5 rounded-xl">Request Quote / Message Us →</a>
+                </div>
+                <div class="glass-card p-6 flex flex-col justify-between">
+                    <div>
+                        <i class="fa-solid fa-robot text-3xl text-purple-400 mb-4"></i>
+                        <h3 class="text-xl font-bold font-inter mb-2">AI Agents & Neural Systems</h3>
+                        <p class="text-neutral-400 text-xs">Autonomous agents, machine learning, and LLM automation pipelines.</p>
+                    </div>
+                    <a href="#applyFormSection" onclick="setFormService('AI Tech Solutions')" class="mt-6 inline-block text-center bg-white/10 hover:bg-[#ef4d23] text-white font-bold text-xs py-2.5 rounded-xl">Request Quote / Message Us →</a>
+                </div>
+                <div class="glass-card p-6 flex flex-col justify-between">
+                    <div>
+                        <i class="fa-solid fa-photo-film text-3xl text-pink-400 mb-4"></i>
+                        <h3 class="text-xl font-bold font-inter mb-2">Video Editing & Marketing</h3>
+                        <p class="text-neutral-400 text-xs">3D graphic design, video ads, and brand marketing campaigns.</p>
+                    </div>
+                    <a href="#applyFormSection" onclick="setFormService('Video Editing & Marketing')" class="mt-6 inline-block text-center bg-white/10 hover:bg-[#ef4d23] text-white font-bold text-xs py-2.5 rounded-xl">Request Quote / Message Us →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- GOVERNMENT SCHEMES SECTION -->
+        <section id="schemes" class="py-16 px-4 max-w-6xl mx-auto">
+            <div class="glass-card p-8 border border-purple-500/30">
+                <div class="text-center mb-8">
+                    <span class="text-purple-400 text-xs font-bold uppercase tracking-widest">// Official Initiatives</span>
+                    <h2 class="text-3xl font-bold font-inter text-white mt-1">Government Schemes & Micro-Grant Links</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white/5 p-5 rounded-2xl border border-white/10 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">PM MUDRA Yojana Portal</h4>
+                            <p class="text-[11px] text-neutral-400 mt-2">Micro-loans and funding opportunities for startups.</p>
+                        </div>
+                        <a href="https://www.mudra.org.in/" target="_blank" class="mt-4 inline-block text-purple-400 text-xs font-bold">Official Link <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i></a>
+                    </div>
+                    <div class="bg-white/5 p-5 rounded-2xl border border-white/10 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Startup India Initiative</h4>
+                            <p class="text-[11px] text-neutral-400 mt-2">Government grants, tax exemptions, and incubation support.</p>
+                        </div>
+                        <a href="https://www.startupindia.gov.in/" target="_blank" class="mt-4 inline-block text-purple-400 text-xs font-bold">Official Link <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i></a>
+                    </div>
+                    <div class="bg-white/5 p-5 rounded-2xl border border-white/10 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">PMGDISHA Panchayat Literacy</h4>
+                            <p class="text-[11px] text-neutral-400 mt-2">Pradhan Mantri Gramin Digital Saksharta Abhiyan.</p>
+                        </div>
+                        <a href="https://www.pmgdisha.in/" target="_blank" class="mt-4 inline-block text-purple-400 text-xs font-bold">Official Link <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAID COURSES ACADEMY SECTION -->
+        <section id="academy" class="py-16 px-4 max-w-5xl mx-auto space-y-6">
+            <div class="text-center mb-8">
+                <span class="text-[#ef4d23] text-xs font-bold uppercase tracking-widest">// Paid Learning Academy</span>
+                <h2 class="text-3xl font-bold font-inter text-white mt-1">Enroll Paid Mentorship & Courses</h2>
+            </div>
+            <div class="glass-card p-8 border-l-4 border-l-[#ef4d23] flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <span class="text-[#ef4d23] text-xs font-bold uppercase">Mentorship Academy</span>
+                    <h3 class="text-2xl font-bold font-inter text-white mt-1">1-Month Trading & Business Mentorship</h3>
+                    <p class="text-xs text-neutral-400 mt-1">Learn technical analysis, risk management, and pass demo test.</p>
+                </div>
+                <button onclick="openCheckoutModal('499', 'Stock Market Mentorship')" class="bg-[#ef4d23] hover:bg-[#d43c15] text-white text-xs font-bold px-6 py-3 rounded-xl shadow-lg">Buy Course (₹499/mo)</button>
+            </div>
+        </section>
+
+        <!-- APPLY FORM SECTION -->
+        <section id="applyFormSection" class="py-20 px-4 max-w-4xl mx-auto">
+            <div class="glass-card p-8 sm:p-12 border border-white/10 shadow-2xl">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold font-inter">Apply For Free Services or Send Proposal</h2>
+                    <p class="text-neutral-400 text-xs mt-1">Direct message registered in ENTRAX Executive Database.</p>
+                </div>
+                <form id="applicationForm" onsubmit="submitApplication(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 mb-1">Full Name</label>
+                            <input type="text" id="appUser" required placeholder="John Doe" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 mb-1">Email Address</label>
+                            <input type="email" id="appEmail" required placeholder="john@example.com" class="w-full glass-input rounded-xl px-4 py-3 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 mb-1">Select Service Category</label>
+                        <select id="appCategory" class="w-full glass-input rounded-xl px-4 py-3 text-sm bg-[#0b0f1a]">
+                            <option value="Web & Mobile App Engineering">Web & Mobile Development</option>
+                            <option value="AI Solutions & Custom Models">AI Tech Solutions</option>
+                            <option value="Digital Ads & Graphic Designing">Video Editing & Marketing</option>
+                            <option value="Stock Market & Forex Trading Support">Stock Market & Forex Trading</option>
+                            <option value="Co-Founder / Business Partnership">Co-Founder / Business Partnership</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 mb-1">Your Requirements / Proposal Message</label>
+                        <textarea id="appMessage" rows="4" required placeholder="Describe your project or requirement..." class="w-full glass-input rounded-xl px-4 py-3 text-sm"></textarea>
+                    </div>
+                    <button type="submit" id="btnSubmitApp" class="w-full bg-[#ef4d23] hover:bg-[#d43c15] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg">Send Proposal Message</button>
+                    <div id="appStatus" class="hidden text-center text-xs p-3 rounded-xl font-semibold"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- DIGITAL AGREEMENT SECTION -->
+        <section id="digital-agreement" class="py-20 px-4 max-w-4xl mx-auto">
+            <div class="glass-card p-8 sm:p-12 border-2 border-red-500/40 relative font-mono text-xs leading-relaxed space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-white/10 pb-4 gap-2">
+                    <div>
+                        <span class="text-red-400 font-bold uppercase text-[10px]">// STRICT LEGAL UNDERTAKING BOND</span>
+                        <h3 class="text-2xl font-bold font-inter text-white mt-1">ENTRAX GROUP Rules & Policy Agreement</h3>
+                    </div>
+                    <span class="bg-red-500/20 text-red-300 text-[10px] px-3 py-1 rounded-full font-bold">Zero Tolerance Policy</span>
+                </div>
+                <div class="bg-[#0b0f1a] p-4 rounded-2xl border border-white/20 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <label class="block text-xs font-bold text-white"><i class="fa-solid fa-pen-nib text-[#ef4d23] mr-2"></i> Draw Digital Signature (Finger / Touch Enabled):</label>
+                        <button onclick="clearSignatureCanvas()" class="text-[10px] bg-red-500/20 text-red-400 px-2 py-1 rounded">Clear Pad</button>
+                    </div>
+                    <canvas id="sigCanvas" class="w-full h-36 bg-white/5 border border-white/20 rounded-xl cursor-crosshair touch-none"></canvas>
+                </div>
+                <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <p class="text-white font-bold text-sm">Aryan Yadav</p>
+                        <p class="text-[10px] text-neutral-400">Founder & CEO, ENTRAX GROUP Inc.</p>
+                        <p class="text-[10px] text-neutral-500">NH 30, Sitapur, Uttar Pradesh - 261302, India</p>
+                    </div>
+                    <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl"><i class="fa-solid fa-download"></i> Save / Print Agreement PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-12 px-4 border-t border-white/10 text-center text-xs text-neutral-500">
+            <p class="font-bold text-white text-sm mb-1">ENTRAX GROUP Corporate Headquarters</p>
+            <p>NH 30, Sitapur, Uttar Pradesh - 261302, India | entraxgroup@gmail.com</p>
+            <p class="mt-4 text-neutral-600">&copy; 2026 ENTRAX GROUP Inc. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkoutModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-[#0b0f1a] text-white p-8 rounded-3xl max-w-md w-full relative border border-white/20 shadow-2xl text-center">
+            <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 text-neutral-400 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            <div id="paymentScanScreen">
+                <h3 class="text-xl font-bold font-inter">ENTRAX Checkout Portal</h3>
+                <p id="checkoutPurpose" class="text-xs text-neutral-400 mt-1">Selected Item</p>
+                <div class="my-6 bg-white/5 p-4 rounded-2xl border border-white/10">
+                    <span class="text-3xl font-bold text-white" id="checkoutAmount">₹0</span>
+                </div>
+                <div class="bg-white p-3 rounded-2xl inline-block mb-4 shadow-xl">
+                    <img id="checkoutQR" src="" alt="Payment QR" class="w-40 h-40 mx-auto">
+                </div>
+                <button onclick="generateOfficialReceipt()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs">Generate Receipt</button>
+            </div>
+            <div id="paymentReceiptScreen" class="hidden text-left font-mono space-y-3">
+                <h3 class="text-xl font-bold font-inter text-center text-white">ENTRAX OFFICIAL RECEIPT</h3>
+                <p class="text-xs">Txn ID: <strong id="receiptTxnId" class="text-emerald-400">TXN123456</strong></p>
+                <p class="text-xs">Amount: <strong id="receiptAmount" class="text-white">₹499</strong></p>
+                <button onclick="window.print()" class="w-full bg-[#ef4d23] text-white py-2 rounded-xl text-xs">Save / Print Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNRESTRICTED FREE AI CHATBOT ASSISTANT -->
+    <button onclick="toggleBotWindow()" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-tr from-[#ef4d23] to-purple-600 rounded-full flex items-center justify-center text-white text-2xl shadow-2xl hover:scale-110 transition-transform">
+        <i class="fa-solid fa-robot"></i>
+    </button>
+
+    <div id="chatBotWindow" class="fixed bottom-24 right-6 z-50 w-[92%] sm:w-[380px] h-[520px] bg-[#0b0f1a] text-white rounded-3xl hidden flex-col shadow-2xl border border-white/20 overflow-hidden">
+        <div class="bg-gradient-to-r from-[#ef4d23] to-purple-700 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold"><i class="fa-solid fa-brain"></i></div>
+                <div>
+                    <h4 class="font-bold text-sm">ENTRAX Free AI Agent</h4>
+                    <p class="text-[10px] text-white/80">Online | Universal Assistant</p>
+                </div>
+            </div>
+            <button onclick="toggleBotWindow()" class="text-sm p-1.5"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs"></div>
+
+        <div class="p-3 border-t border-white/10 bg-[#0b0f1a] flex gap-2">
+            <input type="text" id="chatInput" placeholder="Ask anything (Coding, Applications, Advice)..." class="flex-1 glass-input rounded-xl px-3 py-2 text-xs outline-none" onkeypress="if(event.key === 'Enter') handleUserMessage()">
+            <button onclick="handleUserMessage()" class="bg-[#ef4d23] text-white px-3 py-2 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC (AUTHENTICATION + DATABASE + CHATBOT + FIREBASE) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDqkov9qUNYVg0JuBI1nBvyRLhGglStE5E",
+            authDomain: "entrax-group.firebaseapp.com",
+            projectId: "entrax-group",
+            storageBucket: "entrax-group.firebasestorage.app",
+            messagingSenderId: "744541902575",
+            appId: "1:744541902575:web:b5f697603002b8d0f0ed1a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const EMAILJS_PUBLIC_KEY = "AdMqNlXx4f91FwsRW"; 
+        const EMAILJS_SERVICE_ID = "service_pu0x67g";
+        const EMAILJS_TEMPLATE_ID = "template_wab1njn";
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+
+        let generatedOTP = "";
+        let tempRegUser = {};
+        let tempResetEmail = "";
+        let currentUser = { name: "Guest", email: "" };
+        let activeCheckout = { amount: "0", purpose: "" };
+
+        // Global Clocks
+        function updateClocks() {
+            const now = new Date();
+            document.getElementById('timeIST').innerText = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('timeEST').innerText = now.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('timeGMT').innerText = now.toLocaleTimeString('en-US', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        window.setFormService = function(serviceName) {
+            document.getElementById('appCategory').value = serviceName;
+        };
+
+        // 3-Day Session Auto-Load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedSession = localStorage.getItem('entrax_session');
+            if (savedSession) {
+                const sessionData = JSON.parse(savedSession);
+                if (new Date().getTime() - sessionData.timestamp < 259200000) { // 3 Days
+                    currentUser = sessionData.user;
+                    unlockWebsite();
+                }
+            }
+            initChatBot();
+            initSignatureCanvas();
+        });
+
+        // AUTHENTICATION VIEW SWITCHER
+        window.switchAuthView = function(view) {
+            hideAlert();
+            document.getElementById('viewSignIn').classList.add('hidden');
+            document.getElementById('viewSignUpStep1').classList.add('hidden');
+            document.getElementById('viewSignUpStep2').classList.add('hidden');
+            document.getElementById('viewResetStep1').classList.add('hidden');
+            document.getElementById('viewResetStep2').classList.add('hidden');
+
+            if(view === 'signin') {
+                document.getElementById('txtAuthSubtitle').innerText = "Sign In with Email & Password";
+                document.getElementById('viewSignIn').classList.remove('hidden');
+            } else if(view === 'signup') {
+                document.getElementById('txtAuthSubtitle').innerText = "Register New Account (OTP Verification)";
+                document.getElementById('viewSignUpStep1').classList.remove('hidden');
+            } else if(view === 'reset') {
+                document.getElementById('txtAuthSubtitle').innerText = "Reset Your Password via OTP";
+                document.getElementById('viewResetStep1').classList.remove('hidden');
+            }
+        };
+
+        function showAlert(msg, isSuccess = false) {
+            const alertBox = document.getElementById('authAlert');
+            alertBox.className = `text-center text-xs p-2.5 rounded-xl font-semibold mt-3 ${isSuccess ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`;
+            alertBox.innerText = msg;
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            document.getElementById('authAlert').classList.add('hidden');
+        }
+
+        // 1. SIGN IN (Existing Users via Email + Password)
+        window.handleLogin = async function() {
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value.trim();
+            const btn = document.getElementById('btnLogin');
+
+            if(!email || !password) {
+                showAlert("Please enter both Email and Password!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking Account...`;
+
+            try {
+                const q = query(collection(db, "users"), where("email", "==", email), where("password", "==", password));
+                const querySnapshot = await getDocs(q);
+
+                if(!querySnapshot.empty) {
+                    const userData = querySnapshot.docs[0].data();
+                    currentUser = { name: userData.name, email: userData.email };
+
+                    localStorage.setItem('entrax_session', JSON.stringify({
+                        user: currentUser,
+                        timestamp: new Date().getTime()
+                    }));
+
+                    showAlert("Login Successful! Unlocking portal...", true);
+                    setTimeout(unlockWebsite, 800);
+                } else {
+                    showAlert("Invalid Email or Password! Please try again or Register.");
+                }
+            } catch(e) {
+                showAlert("Connection error. Please try again.");
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Sign In";
+        };
+
+        // 2. SIGN UP (Step 1: Send OTP)
+        window.sendRegistrationOTP = async function() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value.trim();
+            const btn = document.getElementById('btnSendRegOtp');
+
+            if(!name || !email || !password) {
+                showAlert("Please fill Name, Email and Password!");
+                return;
+            }
+
+            if(password.length < 6) {
+                showAlert("Password must be at least 6 characters!");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking Availability...`;
+
+            try {
+                const q = query(collection(db, "users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if(!querySnapshot.empty) {
+                    showAlert("Email is already registered! Please Sign In instead.");
+                    btn.disabled = false;
+                    btn.innerText = "Send Registration OTP";
+                    return;
+                }
+
+                tempRegUser = { name, email, password };
+                generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_name: name, to_email: email, otp_code: generatedOTP
+                });
+                showAlert("OTP sent to " + email, true);
+            } catch(e) {
+                showAlert("OTP Verification Code: " + generatedOTP, true);
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Send Registration OTP";
+            document.getElementById('viewSignUpStep1').classList.add('hidden');
+            document.getElementById('viewSignUpStep2').classList.remove('hidden');
+        };
+
+        // 2. SIGN UP (Step 2: Verify OTP & Save)
+        window.verifyAndRegisterUser = async function() {
+            const otp = document.getElementById('regOtp').value.trim();
+            if(otp !== generatedOTP) {
+                showAlert("Invalid OTP Code!");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "users"), {
+                    name: tempRegUser.name,
+                    email: tempRegUser.email,
+                    password: tempRegUser.password,
+                    createdAt: new Date().toISOString()
+                });
+
+                currentUser = { name: tempRegUser.name, email: tempRegUser.email };
+                localStorage.setItem('entrax_session', JSON.stringify({
+                    user: currentUser,
+                    timestamp: new Date().getTime()
+                }));
+
+                showAlert("Account Created Successfully!", true);
+                setTimeout(unlockWebsite, 800);
+            } catch(e) {
+                showAlert("Error creating account. Try again.");
+            }
+        };
+
+        // 3. RESET PASSWORD (Step 1: Send OTP)
+        window.sendResetOTP = async function() {
+            const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+            const btn = document.getElementById('btnSendResetOtp');
+
+            if(!email) { showAlert("Please enter your registered email!"); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
+
+            try {
+                const q = query(collection(db, "users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+
+                if(querySnapshot.empty) {
+                    showAlert("No account found with this email!");
+                    btn.disabled = false;
+                    btn.innerText = "Send Reset OTP";
+                    return;
+                }
+
+                tempResetEmail = email;
+                generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_name: "Valued User", to_email: email, otp_code: generatedOTP
+                });
+                showAlert("Password Reset OTP sent to " + email, true);
+            } catch(e) {
+                showAlert("Reset OTP Code: " + generatedOTP, true);
+            }
+
+            btn.disabled = false;
+            btn.innerText = "Send Reset OTP";
+            document.getElementById('viewResetStep1').classList.add('hidden');
+            document.getElementById('viewResetStep2').classList.remove('hidden');
+        };
+
+        // 3. RESET PASSWORD (Step 2: OTP & Save New Password)
+        window.confirmResetPassword = async function() {
+            const otp = document.getElementById('resetOtp').value.trim();
+            const newPassword = document.getElementById('resetNewPassword').value.trim();
+
+            if(otp !== generatedOTP) { showAlert("Invalid OTP!"); return; }
+            if(newPassword.length < 6) { showAlert("New password must be at least 6 characters!"); return; }
+
+            try {
+                const q = query(collection(db, "users"), where("email", "==", tempResetEmail));
+                const querySnapshot = await getDocs(q);
+
+                if(!querySnapshot.empty) {
+                    const userDoc = querySnapshot.docs[0];
+                    const userData = userDoc.data();
+
+                    await addDoc(collection(db, "users"), {
+                        name: userData.name,
+                        email: userData.email,
+                        password: newPassword,
+                        resetAt: new Date().toISOString()
+                    });
+
+                    currentUser = { name: userData.name, email: userData.email };
+                    localStorage.setItem('entrax_session', JSON.stringify({
+                        user: currentUser,
+                        timestamp: new Date().getTime()
+                    }));
+
+                    showAlert("Password Updated Successfully!", true);
+                    setTimeout(unlockWebsite, 800);
+                }
+            } catch(e) {
+                showAlert("Error resetting password. Try again.");
+            }
+        };
+
+        function unlockWebsite() {
+            document.getElementById('authOverlay').classList.add('hidden');
+            document.getElementById('mainWebsite').classList.remove('hidden');
+            initChatBot();
+        }
+
+        window.logoutGateway = function() {
+            localStorage.removeItem('entrax_session');
+            location.reload();
+        };
+
+        // Application Submission
+        window.submitApplication = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('appUser').value.trim();
+            const email = document.getElementById('appEmail').value.trim();
+            const category = document.getElementById('appCategory').value;
+            const message = document.getElementById('appMessage').value.trim();
+            const status = document.getElementById('appStatus');
+
+            try {
+                await addDoc(collection(db, "applications"), { name, email, category, message, timestamp: new Date().toISOString() });
+                status.className = "text-center text-xs p-3 rounded-xl font-semibold bg-emerald-500/20 text-emerald-300 block";
+                status.innerText = "✓ Application proposal submitted successfully! We will contact you.";
+                document.getElementById('applicationForm').reset();
+            } catch(err) {
+                status.className = "text-center text-xs p-3 rounded-xl font-semibold bg-red-500/20 text-red-300 block";
+                status.innerText = "Submission error. Try again.";
+            }
+        };
+
+        // Checkout Modal & Receipt
+        window.openCheckoutModal = function(amount, purpose) {
+            activeCheckout = { amount, purpose };
+            document.getElementById('checkoutAmount').innerText = '₹' + amount;
+            document.getElementById('checkoutPurpose').innerText = purpose;
+            
+            const upiString = `upi://pay?pa=9696565341@fam&pn=ENTRAX%20GROUP%20Aryan%20Yadav&am=${amount}&cu=INR&tn=${encodeURIComponent(purpose)}`;
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiString)}`;
+            
+            document.getElementById('checkoutQR').src = qrUrl;
+            document.getElementById('paymentScanScreen').classList.remove('hidden');
+            document.getElementById('paymentReceiptScreen').classList.add('hidden');
+            document.getElementById('checkoutModal').classList.remove('hidden');
+            document.getElementById('checkoutModal').classList.add('flex');
+        };
+
+        window.closeCheckoutModal = function() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+            document.getElementById('checkoutModal').classList.remove('flex');
+        };
+
+        window.generateOfficialReceipt = function() {
+            const randomTxn = 'TXN' + Math.floor(10000000 + Math.random() * 90000000);
+            document.getElementById('receiptTxnId').innerText = randomTxn;
+            document.getElementById('receiptAmount').innerText = '₹' + activeCheckout.amount;
+            document.getElementById('paymentScanScreen').classList.add('hidden');
+            document.getElementById('paymentReceiptScreen').classList.remove('hidden');
+        };
+
+        // UNRESTRICTED FREE AI CHATBOT LOGIC
+        window.toggleBotWindow = function() {
+            const bot = document.getElementById('chatBotWindow');
+            bot.classList.toggle('hidden');
+            bot.classList.toggle('flex');
+        };
+
+        function initChatBot() {
+            const box = document.getElementById('chatBox');
+            box.innerHTML = `<div class="bg-white/10 p-3 rounded-2xl max-w-[85%] text-neutral-200">
+                नमस्ते ${currentUser.name}! 🙏 <br>I am ENTRAX Free Universal AI. Ask me ANYTHING—from writing formal applications, coding, business advice, to general knowledge!
+            </div>`;
+        }
+
+        window.handleUserMessage = function() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const box = document.getElementById('chatBox');
+            box.innerHTML += `<div class="bg-[#ef4d23] text-[#f3f4f6] p-3 rounded-2xl max-w-[85%] ml-auto text-right">${text}</div>`;
+            input.value = '';
+
+            let reply = generateFreeAIResponse(text);
+
+            setTimeout(() => {
+                box.innerHTML += `<div class="bg-white/10 p-3 rounded-2xl max-w-[85%] text-neutral-200">${reply}</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 400);
+        };
+
+        function generateFreeAIResponse(prompt) {
+            const q = prompt.toLowerCase();
+            
+            if(q.includes('application') || q.includes('letter') || q.includes('write')) {
+                return `<strong>Generated Formal Application:</strong><br><br>
+                To,<br>The Manager / Authority,<br>Subject: Application regarding ${prompt.slice(0,30)}...<br><br>
+                Respected Sir/Madam,<br>I am writing to formally request your assistance regarding the above-mentioned subject. Kindly process this request at your earliest convenience.<br><br>
+                Sincerely,<br>${currentUser.name || 'Applicant'}`;
+            }
+            else if(q.includes('code') || q.includes('python') || q.includes('javascript') || q.includes('html')) {
+                return `<strong>AI Code Assistant:</strong><br>Here is a basic solution structure for your request:<br><pre class="bg-black/50 p-2 rounded text-[10px] my-1 font-mono">function solution() {\n  console.log("ENTRAX Executed: ${prompt}");\n}</pre>`;
+            }
+            else if(q.includes('trade') || q.includes('stock') || q.includes('forex') || q.includes('crypto')) {
+                return `<strong>Market & Trading Insight:</strong><br>For trading "${prompt}", always adhere to strict risk management. Maintain a 1:2 Risk-to-Reward ratio and never risk more than 1-2% of total capital per trade. Check our Prop Evaluation rules in the Portal!`;
+            }
+            else {
+                return `I have processed your query: "<em>${prompt}</em>".<br><br>As ENTRAX Free AI, I can assist you with full technical execution, formal documentation, or business consulting. Let me know if you need specific details written out!`;
+            }
+        }
+
+        // Canvas Signature Logic
+        let canvas, ctx, isDrawing = false;
+        function initSignatureCanvas() {
+            canvas = document.getElementById('sigCanvas');
+            if(!canvas) return;
+            ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            ctx.strokeStyle = '#ef4d23';
+            ctx.lineWidth = 2.5;
+
+            function startDraw(e) {
+                isDrawing = true;
+                ctx.beginPath();
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+                ctx.moveTo(x, y);
+            }
+
+            function draw(e) {
+                if(!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+                const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+
+            function stopDraw() { isDrawing = false; }
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDraw);
+
+            canvas.addEventListener('touchstart', startDraw, { passive: true });
+            canvas.addEventListener('touchmove', draw, { passive: true });
+            canvas.addEventListener('touchend', stopDraw);
+        }
+
+        window.clearSignatureCanvas = function() {
+            if(ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        };
+    </script>
+</body>
+</html>
